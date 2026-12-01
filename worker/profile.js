@@ -118,7 +118,7 @@ export const PROFILE = {
     github: "https://github.com/chsaad-dev",
     linkedin: "https://www.linkedin.com/in/muhammad-saad075/",
     portfolio: "https://saadev.site",
-    resume: "https://saadev.site/muhammad-saad-android-developer-resume.pdf?v=6"
+    resume: "https://saadev.site/muhammad-saad-android-developer-resume.pdf?v=7"
   }
 };
 

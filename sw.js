@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saad-portfolio-v5';
+const CACHE_NAME = 'saad-portfolio-v6';
 
 const PRECACHE_ASSETS = [
   '/',
