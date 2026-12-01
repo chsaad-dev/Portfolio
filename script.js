@@ -125,13 +125,21 @@ document.addEventListener('DOMContentLoaded', () => {
     // 9.2. Project Views Tracking
     document.querySelectorAll('.project-link').forEach(link => {
         link.addEventListener('click', function() {
-            const projectName = this.closest('.project-item').querySelector('h3').textContent;
-            const actionType = this.textContent.includes('GITHUB') ? 'github_view' : 'apk_download';
+            const card = this.closest('.project-item');
+            const projectName = card ? card.querySelector('h3').textContent : 'Unknown';
+            let actionType = 'apk_download';
+            if (this.classList.contains('btn-preview-screens')) {
+                actionType = 'preview_screens';
+            } else if (this.href && this.href.includes('play.google.com')) {
+                actionType = 'play_store';
+            } else if (this.textContent.includes('GITHUB')) {
+                actionType = 'github_view';
+            }
             if (typeof gtag === 'function') {
                 gtag('event', 'project_interaction', {
                     'project_name': projectName,
                     'interaction_type': actionType,
-                    'link_url': this.href
+                    'link_url': this.href || ''
                 });
             }
         });
@@ -289,10 +297,12 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.share-btn').forEach(btn => {
         btn.addEventListener('click', function() {
             const projectUrl = this.getAttribute('data-url');
+            if (!projectUrl || !navigator.clipboard) return;
             navigator.clipboard.writeText(projectUrl).then(() => {
-                const originalText = this.textContent;
-                this.textContent = 'COPIED!';
-                setTimeout(() => this.textContent = originalText, 2000);
+                const labelEl = this.querySelector('span') || this;
+                const originalText = labelEl.textContent;
+                labelEl.textContent = 'COPIED!';
+                setTimeout(() => { labelEl.textContent = originalText; }, 2000);
                 if (typeof gtag === 'function') {
                     gtag('event', 'share_project', {
                         'project_url': projectUrl
@@ -1055,8 +1065,274 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // 22. 3D Spatial Project Stage (#projects)
+    function initProjectsStage() {
+        const shell = document.getElementById('projects-stage-shell');
+        const viewport = document.getElementById('projects-stage-viewport');
+        const cards = Array.from(document.querySelectorAll('#projects-stage-track .project-item'));
+        const tabs = Array.from(document.querySelectorAll('.projects-stage-tabs .stage-tab'));
+        const prevBtn = document.getElementById('stage-prev-btn');
+        const nextBtn = document.getElementById('stage-next-btn');
+        const counterEl = document.getElementById('stage-counter');
+
+        if (!shell || cards.length === 0) return;
+
+        shell.classList.add('is-stage-ready');
+        let activeIdx = 0;
+        const total = cards.length;
+
+        function setActiveProject(index) {
+            activeIdx = ((index % total) + total) % total;
+
+            cards.forEach((card, i) => {
+                const offset = (i - activeIdx + total) % total;
+                let pos = 'hidden-next';
+                if (offset === 0) pos = 'active';
+                else if (offset === 1) pos = 'next';
+                else if (offset === total - 1) pos = 'prev';
+                else if (offset > Math.floor(total / 2)) pos = 'hidden-prev';
+
+                card.setAttribute('data-stage-pos', pos);
+                card.setAttribute('aria-hidden', pos === 'active' ? 'false' : 'true');
+                if (pos !== 'active') {
+                    card.style.setProperty('--card-rx', '0deg');
+                    card.style.setProperty('--card-ry', '0deg');
+                }
+            });
+
+            tabs.forEach((tab, i) => {
+                const isActive = i === activeIdx;
+                tab.classList.toggle('is-active', isActive);
+                tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            });
+
+            if (counterEl) {
+                counterEl.textContent = `${String(activeIdx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+            }
+        }
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const idx = parseInt(tab.getAttribute('data-stage-index'), 10);
+                if (!isNaN(idx)) setActiveProject(idx);
+            });
+            tab.addEventListener('keydown', (e) => {
+                const idx = parseInt(tab.getAttribute('data-stage-index'), 10);
+                if (isNaN(idx)) return;
+                if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    const next = (idx + 1) % total;
+                    setActiveProject(next);
+                    tabs[next].focus();
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    const prev = (idx - 1 + total) % total;
+                    setActiveProject(prev);
+                    tabs[prev].focus();
+                }
+            });
+        });
+
+        if (prevBtn) prevBtn.addEventListener('click', () => setActiveProject(activeIdx - 1));
+        if (nextBtn) nextBtn.addEventListener('click', () => setActiveProject(activeIdx + 1));
+
+        if (viewport) {
+            viewport.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    setActiveProject(activeIdx - 1);
+                } else if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    setActiveProject(activeIdx + 1);
+                }
+            });
+        }
+
+        // Click angled adjacent cards to bring them into focus
+        cards.forEach((card, i) => {
+            card.addEventListener('click', (e) => {
+                if (card.getAttribute('data-stage-pos') !== 'active') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setActiveProject(i);
+                }
+            }, true);
+        });
+
+        // Subtle pointer tilt on active stage card (desktop + reduced-motion safe)
+        const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const coarsePointerMq = window.matchMedia('(pointer: coarse)');
+        let tiltRaf = null;
+
+        if (viewport && !reducedMotionMq.matches && !coarsePointerMq.matches) {
+            viewport.addEventListener('pointermove', (e) => {
+                if (e.pointerType === 'touch' || reducedMotionMq.matches || window.innerWidth <= 768) return;
+                const activeCard = cards[activeIdx];
+                if (!activeCard) return;
+                const rect = activeCard.getBoundingClientRect();
+                if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) return;
+
+                const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+                const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+                const rx = Math.max(-3.5, Math.min(3.5, -ny * 3.5));
+                const ry = Math.max(-3.5, Math.min(3.5, nx * 3.5));
+
+                if (tiltRaf) cancelAnimationFrame(tiltRaf);
+                tiltRaf = requestAnimationFrame(() => {
+                    activeCard.style.setProperty('--card-rx', `${rx.toFixed(2)}deg`);
+                    activeCard.style.setProperty('--card-ry', `${ry.toFixed(2)}deg`);
+                });
+            });
+
+            viewport.addEventListener('pointerleave', () => {
+                if (tiltRaf) cancelAnimationFrame(tiltRaf);
+                const activeCard = cards[activeIdx];
+                if (activeCard) {
+                    activeCard.style.setProperty('--card-rx', '0deg');
+                    activeCard.style.setProperty('--card-ry', '0deg');
+                }
+            });
+        }
+
+        setActiveProject(0);
+        return setActiveProject;
+    }
+
+    // 23. Interactive System Architecture & Stack Matrix (#stack & #backend)
+    function initArchitectureMatrix(selectProjectFn) {
+        const noteEl = document.getElementById('arch-matrix-note');
+        const filterBtns = document.querySelectorAll('.arch-filter-btn[data-arch-layer]');
+        const archNodes = document.querySelectorAll('.arch-node[data-arch-layer]');
+        const appChips = document.querySelectorAll('.arch-app-chip[data-app-target]');
+
+        if (!noteEl && archNodes.length === 0) return;
+
+        const ARCH_LAYERS = {
+            all: {
+                apps: ['giveease', 'dev-journal', 'gupshup', 'notesync', 'spendwise'],
+                note: 'Select any technology pill or Firebase service node to inspect how it is wired in production across GiveEase, Dev-Journal, GupShup, NoteSync, and SpendWise.'
+            },
+            'kotlin-compose': {
+                apps: ['giveease', 'dev-journal', 'gupshup', 'spendwise'],
+                note: 'Kotlin + MVVM powers GiveEase and GupShup, while Dev-Journal (46 Clean Architecture use cases) and SpendWise use declarative Jetpack Compose & Material 3.'
+            },
+            'local-db': {
+                apps: ['dev-journal', 'gupshup', 'spendwise', 'notesync'],
+                note: 'Room SQLite delivers offline-first caching in Dev-Journal, GupShup (5-min freshness, 7-day auto-cleanup), and SpendWise; NoteSync uses Isar DB for encrypted local search.'
+            },
+            'firebase-auth': {
+                apps: ['giveease', 'dev-journal', 'gupshup', 'notesync'],
+                note: 'Handles Email/Password and Google Sign-In lifecycles across GiveEase, Dev-Journal, GupShup, and NoteSync, gating Cloud Firestore rules per authenticated UID.'
+            },
+            firestore: {
+                apps: ['giveease', 'dev-journal', 'gupshup', 'notesync'],
+                note: 'Real-time NoSQL listeners synchronize verified donation campaigns in GiveEase, Markdown posts & comments in Dev-Journal, chats in GupShup, and encrypted backups in NoteSync.'
+            },
+            'realtime-db': {
+                apps: ['gupshup', 'notesync'],
+                note: 'Supports low-latency presence/status updates and lightweight real-time state sync alongside Firestore in GupShup and NoteSync.'
+            },
+            storage: {
+                apps: ['giveease', 'dev-journal', 'gupshup'],
+                note: 'Stores verified ID/NGO documents and donation proof media in GiveEase, while Dev-Journal and GupShup pair cloud media storage with Cloudinary upload pipelines.'
+            },
+            'fcm-workers': {
+                apps: ['giveease', 'dev-journal', 'gupshup'],
+                note: 'Serverless Cloudflare Workers sign OAuth2 JWTs via Web Crypto to dispatch FCM HTTP v1 push notifications for Dev-Journal and GupShup without shipping secrets in APKs.'
+            },
+            'crashlytics-rc': {
+                apps: ['spendwise'],
+                note: 'Firebase Crashlytics monitors production stability and Remote Config manages feature flags for SpendWise on Google Play without full APK updates.'
+            },
+            hosting: {
+                apps: ['giveease', 'dev-journal', 'gupshup', 'notesync', 'spendwise'],
+                note: 'Firebase Hosting serves this portfolio and technical case-study blog globally with clean URLs, HSTS/CSP headers, immutable caching, and offline PWA support.'
+            },
+            'networking-ui': {
+                apps: ['giveease', 'dev-journal', 'gupshup', 'notesync', 'spendwise'],
+                note: 'Retrofit handles typed REST calls (such as Cloudflare Worker FCM endpoints), Jetpack Navigation coordinates screen flows, and Figma/GitHub anchor design-to-release.'
+            }
+        };
+
+        let activeLayer = 'all';
+
+        function applyArchLayer(layerKey) {
+            const nextKey = (layerKey !== 'all' && layerKey === activeLayer) ? 'all' : (ARCH_LAYERS[layerKey] ? layerKey : 'all');
+            activeLayer = nextKey;
+            const info = ARCH_LAYERS[activeLayer];
+
+            filterBtns.forEach(btn => {
+                const isActive = btn.getAttribute('data-arch-layer') === activeLayer;
+                btn.classList.toggle('is-active', isActive);
+                btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+            });
+
+            archNodes.forEach(node => {
+                const nodeLayer = node.getAttribute('data-arch-layer');
+                const isMatch = activeLayer !== 'all' && nodeLayer === activeLayer;
+                node.classList.toggle('is-arch-active', isMatch);
+                node.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+                if (node.classList.contains('service-card')) {
+                    node.classList.toggle('is-arch-dimmed', activeLayer !== 'all' && !isMatch);
+                }
+            });
+
+            appChips.forEach(chip => {
+                const appId = chip.getAttribute('data-app-target');
+                const matched = info.apps.includes(appId);
+                chip.classList.toggle('is-matched', matched);
+                chip.classList.toggle('is-dimmed', !matched);
+            });
+
+            if (noteEl) {
+                noteEl.textContent = info.note;
+            }
+        }
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                applyArchLayer(btn.getAttribute('data-arch-layer') || 'all');
+            });
+        });
+
+        archNodes.forEach(node => {
+            node.addEventListener('click', () => {
+                applyArchLayer(node.getAttribute('data-arch-layer') || 'all');
+            });
+            if (node.tagName.toLowerCase() !== 'button') {
+                node.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        applyArchLayer(node.getAttribute('data-arch-layer') || 'all');
+                    }
+                });
+            }
+        });
+
+        appChips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                const jumpIdx = parseInt(chip.getAttribute('data-project-jump'), 10);
+                if (!isNaN(jumpIdx) && typeof selectProjectFn === 'function') {
+                    selectProjectFn(jumpIdx);
+                }
+                const projectsSection = document.getElementById('projects');
+                if (projectsSection) {
+                    const navHeight = navbar ? navbar.offsetHeight : 0;
+                    window.scrollTo({
+                        top: projectsSection.offsetTop - navHeight,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        applyArchLayer('all');
+    }
+
     initCardTilt();
     initHeroParallax();
     initHero3DShowcase();
+    const selectStageProject = initProjectsStage();
+    initArchitectureMatrix(selectStageProject);
 });
 
