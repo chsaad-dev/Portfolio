@@ -20,7 +20,7 @@
     <script>
         (function() {
             try {
-                var savedTheme = localStorage.getItem('theme');
+                var savedTheme = localStorage.getItem('portfolio-theme') || localStorage.getItem('theme');
                 var systemPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
                 if (savedTheme === 'light' || (!savedTheme && !systemPrefersDark)) {
                     document.documentElement.classList.add('light-mode');
