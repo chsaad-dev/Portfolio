@@ -39,7 +39,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=11">
+    <link rel="stylesheet" href="/style.min.css?v=21">
 
     <!-- Blog & Breadcrumbs Schema (JSON-LD) -->
     <script type="application/ld+json">
@@ -120,9 +120,15 @@
             <a href="/#education">EDUCATION</a>
             <a href="/#contact">CONTACT</a>
         </div>
-        <button class="hamburger" aria-label="Toggle Navigation Menu" type="button">
-            <span></span><span></span><span></span>
-        </button>
+        <div class="nav-actions">
+            <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark/light mode" type="button" title="Toggle theme">
+                <svg class="icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            </button>
+            <button class="hamburger" aria-label="Toggle Navigation Menu" type="button">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
     </div>
 </nav>
 
@@ -136,18 +142,61 @@
 
     <!-- Header & On-Page SEO -->
     <header class="blog-listing-header">
-        <div class="section-label" style="justify-content: center;">// TECHNICAL WRITING &amp; CASE STUDIES</div>
+        <div class="section-label" style="justify-content: center;">Technical Writing &amp; Case Studies</div>
         <h1 class="blog-listing-title">Android Engineering Articles &amp; Insights</h1>
         <p class="blog-listing-desc">
             Deep-dive walk-throughs covering native Android system design, declarative Jetpack Compose paradigms, offline-first Room database persistence, and Firebase real-time infrastructure. Practical lessons learned from building and scaling production mobile apps.
         </p>
     </header>
 
+    <!-- Featured Case Study Spotlight -->
+    <section class="blog-spotlight-stage" aria-label="Featured Case Study Spotlight">
+        <article class="blog-spotlight-card">
+            <div class="spotlight-body">
+                <div class="spotlight-eyebrow-row">
+                    <span class="spotlight-badge">
+                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        Featured Case Study
+                    </span>
+                    <span class="spotlight-meta">JULY 19, 2026 &middot; 8 MIN READ</span>
+                </div>
+                <h2 class="spotlight-title">How I Built GiveEase: A Verified Donation Platform Using Kotlin &amp; Firebase</h2>
+                <p class="spotlight-desc">Technical deep dive into GiveEase—covering multi-role Firebase Authentication, government ID &amp; NGO verification workflows, real-time Cloud Firestore impact tracking, and clean MVVM architecture.</p>
+                <div class="spotlight-tags">
+                    <span class="badge">Kotlin</span>
+                    <span class="badge">Firebase Auth</span>
+                    <span class="badge">Cloud Firestore</span>
+                    <span class="badge">MVVM</span>
+                </div>
+                <a href="/blog/giveease-case-study" class="btn btn-primary">
+                    <span>READ CASE STUDY</span>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </a>
+            </div>
+            <div class="spotlight-media">
+                <img src="/assets/giveease-og.jpg" alt="GiveEase verified donation Android app architecture spotlight" width="600" height="315" loading="eager" decoding="async">
+            </div>
+        </article>
+    </section>
+
+    <!-- Category Filter Bar -->
+    <div class="blog-filter-bar">
+        <div class="blog-filter-pills" role="group" aria-label="Filter articles by category">
+            <button type="button" class="blog-filter-pill is-active" data-blog-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="blog-filter-pill" data-blog-filter="Production Lessons" aria-pressed="false">Production Lessons</button>
+            <button type="button" class="blog-filter-pill" data-blog-filter="Case Study" aria-pressed="false">Case Study</button>
+            <button type="button" class="blog-filter-pill" data-blog-filter="Architecture" aria-pressed="false">Architecture</button>
+            <button type="button" class="blog-filter-pill" data-blog-filter="UI Architecture" aria-pressed="false">UI Architecture</button>
+            <button type="button" class="blog-filter-pill" data-blog-filter="Developer Notes" aria-pressed="false">Developer Notes</button>
+        </div>
+        <span class="blog-filter-count" id="blog-filter-status" aria-live="polite">6 Articles</span>
+    </div>
+
     <!-- Articles Grid -->
     <section aria-label="All Technical Articles">
         <div class="blog-listing-grid" id="articles-listing-grid">
             <!-- Article: What I Learned Building SpendWise -->
-            <article class="blog-card is-visible">
+            <article class="blog-card is-visible" data-category="Production Lessons">
                 <div class="blog-card-content">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.8rem; gap: 0.5rem; flex-wrap: wrap;">
                         <span class="badge" style="font-size: 0.68rem; padding: 0.2rem 0.55rem; color: var(--accent-text); border-color: rgba(96, 165, 250, 0.35);">Production Lessons</span>
@@ -160,7 +209,7 @@
             </article>
 
             <!-- Article: Why I Chose Firebase for My Android App -->
-            <article class="blog-card is-visible">
+            <article class="blog-card is-visible" data-category="Architecture">
                 <div class="blog-card-content">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.8rem; gap: 0.5rem; flex-wrap: wrap;">
                         <span class="badge" style="font-size: 0.68rem; padding: 0.2rem 0.55rem; color: var(--accent-text); border-color: rgba(96, 165, 250, 0.35);">Architecture</span>
@@ -173,7 +222,7 @@
             </article>
 
             <!-- Article: Secret API Keys in Android -->
-            <article class="blog-card is-visible">
+            <article class="blog-card is-visible" data-category="Developer Notes">
                 <div class="blog-card-content">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.8rem; gap: 0.5rem; flex-wrap: wrap;">
                         <span class="badge" style="font-size: 0.68rem; padding: 0.2rem 0.55rem; color: var(--accent-text); border-color: rgba(96, 165, 250, 0.35);">Developer Notes</span>
@@ -186,7 +235,7 @@
             </article>
 
             <!-- Article 1 -->
-            <article class="blog-card is-visible">
+            <article class="blog-card is-visible" data-category="Case Study">
                 <div class="blog-card-content">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.8rem; gap: 0.5rem; flex-wrap: wrap;">
                         <span class="badge" style="font-size: 0.68rem; padding: 0.2rem 0.55rem; color: var(--accent-text); border-color: rgba(96, 165, 250, 0.35);">Case Study</span>
@@ -199,7 +248,7 @@
             </article>
 
             <!-- Article 2 -->
-            <article class="blog-card is-visible">
+            <article class="blog-card is-visible" data-category="Case Study">
                 <div class="blog-card-content">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.8rem; gap: 0.5rem; flex-wrap: wrap;">
                         <span class="badge" style="font-size: 0.68rem; padding: 0.2rem 0.55rem; color: var(--accent-text); border-color: rgba(96, 165, 250, 0.35);">Case Study</span>
@@ -212,7 +261,7 @@
             </article>
 
             <!-- Article 3 -->
-            <article class="blog-card is-visible">
+            <article class="blog-card is-visible" data-category="UI Architecture">
                 <div class="blog-card-content">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.8rem; gap: 0.5rem; flex-wrap: wrap;">
                         <span class="badge" style="font-size: 0.68rem; padding: 0.2rem 0.55rem; color: var(--accent-text); border-color: rgba(96, 165, 250, 0.35);">UI Architecture</span>
@@ -235,7 +284,7 @@
         const posts = getAllPosts();
         if (grid && posts && posts.length > 0) {
             grid.innerHTML = posts.map(post => `
-                <article class="blog-card is-visible">
+                <article class="blog-card is-visible" data-category="${post.category}">
                     <div class="blog-card-content">
                         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.8rem; gap: 0.5rem; flex-wrap: wrap;">
                             <span class="badge" style="font-size: 0.68rem; padding: 0.2rem 0.55rem; color: var(--accent-text); border-color: rgba(96, 165, 250, 0.35);">${post.category}</span>
@@ -247,39 +296,14 @@
                     </div>
                 </article>
             `).join('');
+            document.dispatchEvent(new CustomEvent('blog:hydrated'));
         }
     } catch (err) {
         console.debug('Static posts active:', err);
     }
 </script>
 
-<!-- Mobile Navigation and Theme Toggle Scripts -->
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const hamburger = document.querySelector('.hamburger');
-        const navLinks = document.querySelector('.nav-links');
-        if (hamburger && navLinks) {
-            hamburger.addEventListener('click', () => {
-                hamburger.classList.toggle('active');
-                navLinks.classList.toggle('active');
-            });
-        }
-
-        const themeToggle = document.getElementById('theme-toggle');
-        if (themeToggle) {
-            themeToggle.addEventListener('click', () => {
-                const isLight = document.documentElement.classList.toggle('light-mode');
-                localStorage.setItem('portfolio-theme', isLight ? 'light' : 'dark');
-            });
-        }
-    });
-</script>
-
-<!-- Dark/Light Mode Toggle -->
-<button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark/light mode">
-    <span class="icon-moon">&#127769;</span>
-    <span class="icon-sun">&#9728;&#65039;</span>
-</button>
+<script src="/script.min.js?v=21" defer></script>
 
 <!-- Footer -->
 <footer class="footer">

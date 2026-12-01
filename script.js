@@ -5,9 +5,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const allNavLinks = document.querySelectorAll('.nav-links a');
 
     // 1. Navbar scroll & Active Nav link (IntersectionObserver based, zero reflow)
-    window.addEventListener('scroll', () => {
-        navbar.classList.toggle('scrolled', window.scrollY > 80);
-    }, { passive: true });
+    const alwaysScrolledNav = document.body.classList.contains('blog-page') ||
+        document.body.classList.contains('blog-listing-page') ||
+        document.body.classList.contains('legal-page');
+    if (navbar && !alwaysScrolledNav) {
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('scrolled', window.scrollY > 80);
+        }, { passive: true });
+    }
 
     if ('IntersectionObserver' in window) {
         const navObserver = new IntersectionObserver((entries) => {
@@ -1329,10 +1334,109 @@ document.addEventListener('DOMContentLoaded', () => {
         applyArchLayer('all');
     }
 
+    // 24. Blog Spotlight, Category Filter Pills & 3D Card Tilt (/blog & Article Pages)
+    function initBlogExperience() {
+        const filterPills = document.querySelectorAll('.blog-filter-pill[data-blog-filter]');
+        const listingGrid = document.getElementById('articles-listing-grid');
+        const filterStatus = document.getElementById('blog-filter-status');
+
+        let activeFilter = 'all';
+
+        function applyBlogFilter(category) {
+            activeFilter = category || 'all';
+            filterPills.forEach(pill => {
+                const isMatch = pill.getAttribute('data-blog-filter') === activeFilter;
+                pill.classList.toggle('is-active', isMatch);
+                pill.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+            });
+
+            if (!listingGrid) return;
+            const cards = listingGrid.querySelectorAll('.blog-card');
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const cardCat = (card.getAttribute('data-category') || '').trim();
+                const show = activeFilter === 'all' || cardCat === activeFilter;
+                card.classList.toggle('is-filtered-out', !show);
+                if (show) visibleCount += 1;
+            });
+
+            if (filterStatus) {
+                filterStatus.textContent = `${visibleCount} ${visibleCount === 1 ? 'Article' : 'Articles'}`;
+            }
+        }
+
+        if (filterPills.length > 0) {
+            filterPills.forEach(pill => {
+                pill.addEventListener('click', () => {
+                    applyBlogFilter(pill.getAttribute('data-blog-filter'));
+                });
+            });
+            document.addEventListener('blog:hydrated', () => applyBlogFilter(activeFilter));
+            applyBlogFilter('all');
+        }
+
+        // Desktop-only 3D pointer tilt (±5deg on .blog-card, ±4deg on .blog-spotlight-card)
+        const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const coarsePointerMq = window.matchMedia('(pointer: coarse)');
+        if (reducedMotionMq.matches || coarsePointerMq.matches) return;
+
+        function bindDelegatedCardTilt(container, selector, maxTilt) {
+            if (!container) return;
+            let activeCard = null;
+            let rafId = null;
+
+            container.addEventListener('pointermove', (e) => {
+                if (e.pointerType === 'touch' || reducedMotionMq.matches) return;
+                const card = e.target.closest(selector);
+                if (!card || !container.contains(card)) return;
+
+                if (activeCard && activeCard !== card) {
+                    activeCard.style.setProperty('--card-rx', '0deg');
+                    activeCard.style.setProperty('--card-ry', '0deg');
+                }
+                activeCard = card;
+
+                const rect = card.getBoundingClientRect();
+                const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+                const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+                const rx = Math.max(-maxTilt, Math.min(maxTilt, -ny * maxTilt));
+                const ry = Math.max(-maxTilt, Math.min(maxTilt, nx * maxTilt));
+                const gx = ((e.clientX - rect.left) / rect.width) * 100;
+                const gy = ((e.clientY - rect.top) / rect.height) * 100;
+
+                if (rafId) cancelAnimationFrame(rafId);
+                rafId = requestAnimationFrame(() => {
+                    card.style.setProperty('--card-rx', `${rx.toFixed(2)}deg`);
+                    card.style.setProperty('--card-ry', `${ry.toFixed(2)}deg`);
+                    card.style.setProperty('--card-glare-x', `${gx.toFixed(1)}%`);
+                    card.style.setProperty('--card-glare-y', `${gy.toFixed(1)}%`);
+                });
+            });
+
+            container.addEventListener('pointerout', (e) => {
+                if (!activeCard) return;
+                const related = e.relatedTarget;
+                if (!related || !activeCard.contains(related)) {
+                    if (rafId) cancelAnimationFrame(rafId);
+                    activeCard.style.setProperty('--card-rx', '0deg');
+                    activeCard.style.setProperty('--card-ry', '0deg');
+                    activeCard = null;
+                }
+            });
+        }
+
+        bindDelegatedCardTilt(document.getElementById('articles-listing-grid'), '.blog-card', 5);
+        bindDelegatedCardTilt(document.getElementById('related-articles-grid'), '.blog-card', 5);
+        bindDelegatedCardTilt(document.getElementById('homepage-featured-articles'), '.blog-card', 5);
+        bindDelegatedCardTilt(document.querySelector('.blog-spotlight-stage'), '.blog-spotlight-card', 4);
+    }
+
     initCardTilt();
     initHeroParallax();
     initHero3DShowcase();
     const selectStageProject = initProjectsStage();
     initArchitectureMatrix(selectStageProject);
+    initBlogExperience();
 });
 
