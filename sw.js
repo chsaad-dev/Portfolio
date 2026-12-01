@@ -1,10 +1,11 @@
-const CACHE_NAME = 'saad-portfolio-v4';
+const CACHE_NAME = 'saad-portfolio-v5';
 
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
+  '/style.min.css?v=17',
+  '/script.min.js?v=18',
   '/style.css',
-  '/script.js?v=8',
   '/manifest.json',
   '/assets/favicon.svg',
   '/assets/apple-touch-icon.png',

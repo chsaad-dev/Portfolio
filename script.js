@@ -577,17 +577,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 16. WhatsApp click tracking
-    const whatsappBtn = document.querySelector('.whatsapp-float');
-    if (whatsappBtn) {
-        whatsappBtn.addEventListener('click', () => {
-            if (typeof gtag === 'function') {
-                gtag('event', 'whatsapp_click', { 'source': 'floating_button' });
-            }
-        });
-    }
-
-    // 17. 3D Card tilt-on-hover (subtle, restrained, professional)
+    // 16. 3D Card tilt-on-hover (subtle, restrained, professional)
     function initCardTilt() {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         if (window.matchMedia('(pointer: coarse)').matches) return; // Touch devices

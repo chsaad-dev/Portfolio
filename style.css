@@ -1148,51 +1148,6 @@ html.light-mode ::selection { background: var(--accent); color: #fff; }
     color: #fff;
 }
 
-/* ===== WHATSAPP FLOATING BUTTON ===== */
-.whatsapp-float {
-    position: fixed;
-    bottom: 2rem;
-    left: 2rem;
-    z-index: 998;
-    width: 56px;
-    height: 56px;
-    background: #25D366;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 20px rgba(37, 211, 102, 0.35);
-    transition: all 0.3s ease;
-    text-decoration: none;
-}
-.whatsapp-float:hover {
-    transform: scale(1.1);
-    box-shadow: 0 6px 30px rgba(37, 211, 102, 0.5);
-}
-.whatsapp-float svg {
-    width: 28px;
-    height: 28px;
-    fill: #fff;
-}
-.whatsapp-tooltip {
-    position: absolute;
-    left: 70px;
-    top: 50%;
-    transform: translateY(-50%);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    padding: 0.5rem 1rem;
-    border-radius: 6px;
-    font-family: var(--font-body);
-    font-size: 0.7rem;
-    color: var(--text);
-    white-space: nowrap;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.3s;
-}
-.whatsapp-float:hover .whatsapp-tooltip { opacity: 1; }
-
 /* ===== PDF RESUME MODAL ===== */
 .resume-modal-overlay {
     position: fixed;
@@ -1336,10 +1291,8 @@ html.light-mode ::selection { background: var(--accent); color: #fff; }
     .stat-counter-box::after { display: none; }
     .stat-counter-box { padding: 1.5rem 0.5rem; }
     .testimonials-grid { grid-template-columns: 1fr; }
-    .theme-toggle { top: auto; bottom: 9rem; right: 1rem; }
-    .floating-cta { bottom: 1.2rem; right: 1rem; padding: 0.7rem 1.2rem; font-size: 0.7rem; }
-    .whatsapp-float { bottom: 1.2rem; left: 1rem; width: 48px; height: 48px; }
-    .whatsapp-tooltip { display: none; }
+    .theme-toggle { top: auto; bottom: calc(140px + env(safe-area-inset-bottom)); right: 1rem; }
+    .floating-cta { bottom: calc(1.2rem + env(safe-area-inset-bottom)); right: 1rem; padding: 0.7rem 1.2rem; font-size: 0.7rem; }
     .github-heatmap-wrapper { padding: 1rem; }
     .resume-modal { height: 75vh; }
 }
