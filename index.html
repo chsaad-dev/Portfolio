@@ -77,8 +77,8 @@
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;600;700;800&family=JetBrains+Mono:wght@400&display=swap"></noscript>
 
     <!-- Main Stylesheet -->
-    <link rel="preload" href="/style.min.css?v=17" as="style">
-    <link rel="stylesheet" href="/style.min.css?v=17">
+    <link rel="preload" href="/style.css?v=18" as="style">
+    <link rel="stylesheet" href="/style.css?v=18">
 
     <!-- Person Schema (JSON-LD) -->
     <script type="application/ld+json">
@@ -304,13 +304,19 @@
             <a href="#education">Education</a>
             <a href="#contact">Contact</a>
         </div>
-        <button class="pwa-install-btn" id="pwa-install-btn" aria-label="Install App" type="button" style="display: none;">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-            <span>Install App</span>
-        </button>
-        <button class="hamburger" aria-label="Toggle Navigation Menu" type="button">
-            <span></span><span></span><span></span>
-        </button>
+        <div class="nav-actions">
+            <button class="pwa-install-btn" id="pwa-install-btn" aria-label="Install App" type="button" style="display: none;">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <span>Install App</span>
+            </button>
+            <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark/light mode" type="button" title="Toggle theme">
+                <svg class="icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            </button>
+            <button class="hamburger" aria-label="Toggle Navigation Menu" type="button">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
     </div>
 </nav>
 
@@ -319,28 +325,132 @@
 <section id="hero" class="hero" aria-label="Hero Introduction">
     <div class="hero-blob-1"></div>
     <div class="hero-blob-2"></div>
-    <div class="hero-content">
-        <div class="otw-badge"><span class="otw-dot"></span> Open to Work</div>
-        <div class="typing-tag"><span id="typed-text">Android Developer</span><span class="typing-cursor"></span></div>
-        <h1 class="hero-title">
-            <span class="hero-line-1">MUHAMMAD SAAD</span>
-            <span class="hero-line-2">ANDROID DEVELOPER</span>
-            <span class="hero-line-3">BUILDING SCALABLE APPS WITH KOTLIN &amp; FIREBASE</span>
-        </h1>
-        <div class="hero-rule"></div>
-        <p class="hero-subtitle">I'm Muhammad Saad, an Android developer specializing in Kotlin, Jetpack Compose, and Firebase backend development. With 5+ published projects using MVVM architecture and clean code principles, I build scalable mobile applications that solve real-world problems. Currently open to freelance and full-time opportunities.</p>
-        <div class="hero-buttons">
-            <a href="#projects" class="btn btn-primary">VIEW PROJECTS</a>
-            <button class="btn btn-resume" id="resume-preview-btn">Preview Resume</button>
-            <a href="/muhammad-saad-android-developer-resume.pdf?v=7" class="btn btn-ghost" download>DOWNLOAD PDF &darr;</a>
-            <a href="https://github.com/chsaad-dev/" target="_blank" rel="me noopener noreferrer" class="btn btn-ghost">OPEN GITHUB &rarr;</a>
+    <div class="hero-grid">
+        <div class="hero-copy">
+            <div class="hero-status-row">
+                <div class="otw-badge"><span class="otw-dot"></span> Open to Work</div>
+                <div class="typing-tag"><span id="typed-text">Android Developer</span><span class="typing-cursor"></span></div>
+            </div>
+            <h1 class="hero-title">
+                <span class="hero-line-1">MUHAMMAD SAAD</span>
+                <span class="hero-line-2">ANDROID DEVELOPER</span>
+                <span class="hero-line-3">BUILDING SCALABLE APPS WITH KOTLIN &amp; FIREBASE</span>
+            </h1>
+            <div class="hero-rule"></div>
+            <p class="hero-subtitle">I'm Muhammad Saad, an Android developer specializing in Kotlin, Jetpack Compose, and Firebase backend development. With 5+ published projects using MVVM architecture and clean code principles, I build scalable mobile applications that solve real-world problems. Currently open to freelance and full-time opportunities.</p>
+            <div class="hero-buttons">
+                <a href="#projects" class="btn btn-primary">
+                    <span>VIEW PROJECTS</span>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </a>
+                <button type="button" class="btn btn-resume" id="resume-preview-btn">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                    <span>Preview Resume</span>
+                </button>
+                <a href="/muhammad-saad-android-developer-resume.pdf?v=7" class="btn btn-ghost" download>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    <span>Download PDF</span>
+                </a>
+                <a href="https://github.com/chsaad-dev/" target="_blank" rel="me noopener noreferrer" class="btn btn-ghost">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                    <span>GitHub</span>
+                </a>
+            </div>
+            <div class="hero-social" aria-label="Social Links">
+                <a href="https://github.com/chsaad-dev/" target="_blank" rel="me noopener noreferrer" aria-label="GitHub Profile">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                    <span>GitHub</span>
+                </a>
+                <a href="https://www.linkedin.com/in/muhammad-saad075/" target="_blank" rel="me noopener noreferrer" aria-label="LinkedIn Profile">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                    <span>LinkedIn</span>
+                </a>
+                <a href="mailto:saaddevlabs@gmail.com" aria-label="Email Muhammad Saad">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                    <span>saaddevlabs@gmail.com</span>
+                </a>
+            </div>
         </div>
-    </div>
-    <div class="hero-social">
-        <div class="social-line"></div>
-        <a href="https://github.com/chsaad-dev/" target="_blank" rel="me noopener noreferrer">GH</a>
-        <a href="https://www.linkedin.com/in/muhammad-saad075/" target="_blank" rel="me noopener noreferrer">LI</a>
-        <a href="mailto:saaddevlabs@gmail.com">EM</a>
+
+        <div class="hero-showcase">
+            <div class="hero-stage" id="hero-3d-stage">
+                <div class="hero-device-ambient" aria-hidden="true"></div>
+                <div class="hero-phone-3d" id="hero-phone-3d">
+                    <div class="hero-phone-depth" aria-hidden="true"></div>
+                    <div class="hero-phone-chassis">
+                        <div class="hero-phone-buttons-left" aria-hidden="true"></div>
+                        <div class="hero-phone-buttons-right" aria-hidden="true"></div>
+                        <div class="hero-phone-top-bar" aria-hidden="true">
+                            <span class="hero-phone-speaker"></span>
+                            <span class="hero-phone-camera"></span>
+                        </div>
+                        <div class="hero-phone-screen" id="hero-phone-screen" role="button" tabindex="0" data-project="0" aria-label="Inspect GiveEase app screenshot in fullscreen preview">
+                            <div class="hero-screen-stack">
+                                <picture class="hero-screen-slide is-active" data-project-index="0">
+                                    <source srcset="/assets/giveease-verified-donation-platform-android-app.avif 1x, /assets/giveease-verified-donation-platform-android-app-2x.avif 2x" type="image/avif">
+                                    <source srcset="/assets/giveease-verified-donation-platform-android-app.webp 1x, /assets/giveease-verified-donation-platform-android-app-2x.webp 2x" type="image/webp">
+                                    <img src="/assets/giveease-verified-donation-platform-android-app.jpg" alt="GiveEase Android app verified donation platform interface" width="260" height="520" fetchpriority="high" decoding="async">
+                                </picture>
+                                <picture class="hero-screen-slide" data-project-index="1">
+                                    <source srcset="/assets/dev-journal-publishing-platform-android-app.avif 1x, /assets/dev-journal-publishing-platform-android-app-2x.avif 2x" type="image/avif">
+                                    <source srcset="/assets/dev-journal-publishing-platform-android-app.webp 1x, /assets/dev-journal-publishing-platform-android-app-2x.webp 2x" type="image/webp">
+                                    <img src="/assets/dev-journal-publishing-platform-android-app.jpg" alt="Dev-Journal Android developer publishing platform interface" width="260" height="520" loading="lazy" decoding="async">
+                                </picture>
+                                <picture class="hero-screen-slide" data-project-index="2">
+                                    <source srcset="/assets/gupshup-realtime-messaging-android-app.avif 1x, /assets/gupshup-realtime-messaging-android-app-2x.avif 2x" type="image/avif">
+                                    <source srcset="/assets/gupshup-realtime-messaging-android-app.webp 1x, /assets/gupshup-realtime-messaging-android-app-2x.webp 2x" type="image/webp">
+                                    <img src="/assets/gupshup-realtime-messaging-android-app.jpg" alt="GupShup real-time Android messaging and status stories interface" width="260" height="520" loading="lazy" decoding="async">
+                                </picture>
+                                <picture class="hero-screen-slide" data-project-index="3">
+                                    <source srcset="/assets/notesync-offline-notes-flutter-app.avif 1x, /assets/notesync-offline-notes-flutter-app-2x.avif 2x" type="image/avif">
+                                    <source srcset="/assets/notesync-offline-notes-flutter-app.webp 1x, /assets/notesync-offline-notes-flutter-app-2x.webp 2x" type="image/webp">
+                                    <img src="/assets/notesync-offline-notes-flutter-app.jpg" alt="NoteSync offline-first encrypted notes app interface" width="260" height="520" loading="lazy" decoding="async">
+                                </picture>
+                                <picture class="hero-screen-slide" data-project-index="4">
+                                    <source srcset="/assets/spendwise-offline-expense-tracker-android-app.avif 1x, /assets/spendwise-offline-expense-tracker-android-app-2x.avif 2x" type="image/avif">
+                                    <source srcset="/assets/spendwise-offline-expense-tracker-android-app.webp 1x, /assets/spendwise-offline-expense-tracker-android-app-2x.webp 2x" type="image/webp">
+                                    <img src="/assets/spendwise-offline-expense-tracker-android-app.jpg" alt="SpendWise offline-first Android expense tracker interface" width="260" height="572" loading="lazy" decoding="async">
+                                </picture>
+                            </div>
+                            <span class="hero-screen-expand-pill" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+                                <span>Inspect Screen</span>
+                            </span>
+                        </div>
+                        <div class="hero-phone-gesture-bar" aria-hidden="true"></div>
+                        <div class="hero-phone-sheen" aria-hidden="true"></div>
+                    </div>
+
+                    <div class="hero-float-badge badge-arch" aria-hidden="true">
+                        <span class="float-badge-icon">
+                            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                        </span>
+                        <div class="float-badge-text">
+                            <span class="float-badge-title">Kotlin &amp; Compose</span>
+                            <span class="float-badge-sub">MVVM Clean Arch</span>
+                        </div>
+                    </div>
+
+                    <div class="hero-float-badge badge-telemetry" aria-live="polite">
+                        <span class="float-badge-icon float-badge-icon-green">
+                            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+                        </span>
+                        <div class="float-badge-text">
+                            <span class="float-badge-title" id="hero-badge-title">GiveEase</span>
+                            <span class="float-badge-sub" id="hero-badge-meta">Firebase · Verified FYP</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-screen-switcher" role="tablist" aria-label="Switch Android app preview">
+                <button type="button" class="hero-screen-tab is-active" role="tab" aria-selected="true" data-screen-index="0">GiveEase</button>
+                <button type="button" class="hero-screen-tab" role="tab" aria-selected="false" data-screen-index="1">Dev-Journal</button>
+                <button type="button" class="hero-screen-tab" role="tab" aria-selected="false" data-screen-index="2">GupShup</button>
+                <button type="button" class="hero-screen-tab" role="tab" aria-selected="false" data-screen-index="3">NoteSync</button>
+                <button type="button" class="hero-screen-tab" role="tab" aria-selected="false" data-screen-index="4">SpendWise</button>
+            </div>
+        </div>
     </div>
     <div class="scroll-indicator">
         <span>SCROLL</span>
@@ -351,55 +461,61 @@
 <!-- About -->
 <section id="about" class="section-padding" aria-label="About Muhammad Saad">
     <div class="container">
-        <div class="section-label reveal">// 01 — ABOUT</div>
+        <div class="section-label reveal">About</div>
         <h2 class="section-heading reveal">About Me</h2>
         <div class="about-grid">
             <div class="reveal-left">
-                <div class="avatar-wrapper">
-                    <picture>
-                        <source srcset="/assets/muhammad-saad-android-developer.avif 1x, /assets/muhammad-saad-android-developer-2x.avif 2x" type="image/avif">
-                        <source srcset="/assets/muhammad-saad-android-developer.webp 1x, /assets/muhammad-saad-android-developer-2x.webp 2x" type="image/webp">
-                        <img src="/assets/muhammad-saad-android-developer.jpg" alt="Muhammad Saad, Android Developer specializing in Kotlin and Firebase, professional portfolio" width="140" height="140" class="avatar-img" loading="lazy" decoding="async">
-                    </picture>
-                    <div class="avatar-border"></div>
+                <div class="about-profile-head">
+                    <div class="avatar-wrapper">
+                        <picture>
+                            <source srcset="/assets/muhammad-saad-android-developer.avif 1x, /assets/muhammad-saad-android-developer-2x.avif 2x" type="image/avif">
+                            <source srcset="/assets/muhammad-saad-android-developer.webp 1x, /assets/muhammad-saad-android-developer-2x.webp 2x" type="image/webp">
+                            <img src="/assets/muhammad-saad-android-developer.jpg" alt="Muhammad Saad, Android Developer specializing in Kotlin and Firebase, professional portfolio" width="140" height="140" class="avatar-img" loading="lazy" decoding="async">
+                        </picture>
+                        <div class="avatar-border"></div>
+                    </div>
+                    <div class="about-identity">
+                        <div class="about-role-pill">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+                            <span>Native Android Engineer</span>
+                        </div>
+                        <p class="about-location">Sahiwal, Pakistan &middot; BS Software Engineering (2026)</p>
+                    </div>
                 </div>
                 <p class="about-text-p">I'm an Android developer who builds real-world mobile applications using Kotlin, Jetpack Compose, and Firebase backends. I focus on implementing clean architecture guidelines (MVVM), local SQLite databases (Room), and secure user authentication flows.</p>
-                <p class="about-text-p">As a Software Engineering graduate from <a href="https://sahiwal.comsats.edu.pk/" target="_blank" rel="noopener noreferrer" style="color: var(--accent-text); border-bottom: 1px dashed var(--accent-text);">COMSATS University Islamabad, Sahiwal Campus</a>, I balance technical logic with user-centered interface principles, backed by my certifications in UI design and app development.</p>
-                <div class="stat-row">
-                    <div class="stat-box">
-                        <div class="stat-val">5+</div>
-                        <div class="stat-label">Projects Built</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="stat-val">10+</div>
-                        <div class="stat-label">GitHub Repos</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="stat-val">Kotlin</div>
-                        <div class="stat-label">Primary Language</div>
-                    </div>
-                </div>
+                <p class="about-text-p">As a Software Engineering graduate from <a href="https://sahiwal.comsats.edu.pk/" target="_blank" rel="noopener noreferrer" class="about-inline-link">COMSATS University Islamabad, Sahiwal Campus</a>, I balance technical logic with user-centered interface principles, backed by my certifications in UI design and app development.</p>
             </div>
             <div class="reveal-right">
-                <div class="terminal">
-                    <div class="terminal-bar">
-                        <span class="terminal-path">~/portfolio</span>
-                    </div>
-                    <div class="terminal-body">
-                        <p><span class="cmd">$ whoami</span></p>
-                        <p><span class="out">&rarr; Android Developer</span></p>
-                        <br>
-                        <p><span class="cmd">$ cat skills.txt</span></p>
-                        <p><span class="out">&rarr; Kotlin, Firebase, MVVM, Compose</span></p>
-                        <br>
-                        <p><span class="cmd">$ git log --oneline</span></p>
-                        <p><span class="out">&rarr; built auth system</span></p>
-                        <p><span class="out">&rarr; integrated firestore</span></p>
-                        <p><span class="out">&rarr; added push notifications</span></p>
-                        <p><span class="out">&rarr; shipped v1.0</span></p>
-                        <br>
-                        <p><span class="cmd">$ status</span></p>
-                        <p><span class="out">&rarr; Open to opportunities</span></p>
+                <div class="about-focus-panel">
+                    <div class="about-focus-header">Engineering Focus</div>
+                    <div class="about-focus-list">
+                        <div class="about-focus-item">
+                            <span class="about-focus-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                            </span>
+                            <div>
+                                <h3>Declarative UI &amp; Clean Architecture</h3>
+                                <p>Kotlin, Jetpack Compose, Material 3, Hilt DI, and unidirectional MVVM flows.</p>
+                            </div>
+                        </div>
+                        <div class="about-focus-item">
+                            <span class="about-focus-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+                            </span>
+                            <div>
+                                <h3>Offline-First Persistence</h3>
+                                <p>Room SQLite &amp; Isar DB single-source-of-truth caching with resilient cloud sync.</p>
+                            </div>
+                        </div>
+                        <div class="about-focus-item">
+                            <span class="about-focus-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                            </span>
+                            <div>
+                                <h3>Zero-Secret Serverless Backends</h3>
+                                <p>Firebase Auth, Firestore &amp; FCM v1 dispatched securely via Cloudflare Workers.</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -957,23 +1073,11 @@
     <div class="footer-center"><a href="/privacy" style="color: var(--accent-text); text-decoration: underline;">Privacy Policy</a> · Designed &amp; Developed by Saad</div>
 </footer>
 
-<!-- Dark/Light Mode Toggle -->
-<button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark/light mode">
-    <span class="icon-moon">&#127769;</span>
-    <span class="icon-sun">&#9728;&#65039;</span>
-</button>
-
-<!-- Floating Hire Me CTA -->
-<a href="#contact" class="floating-cta" id="floating-cta">
-    <span class="cta-pulse"></span>
-    Hire Me
-</a>
-
 <!-- Resume Preview Modal -->
 <div class="resume-modal-overlay" id="resume-modal" role="dialog" aria-modal="true" aria-label="Resume Preview Modal">
     <div class="resume-modal">
         <div class="resume-modal-header">
-            <span class="resume-modal-title" id="resume-modal-title">&#128196; Muhammad Saad — Resume</span>
+            <span class="resume-modal-title" id="resume-modal-title">Muhammad Saad — Resume</span>
             <div class="resume-modal-actions">
                 <a href="/muhammad-saad-android-developer-resume.pdf?v=7" id="resume-modal-download" download>Download</a>
                 <button class="resume-modal-close" id="resume-modal-close" aria-label="Close resume preview">&#10005; Close</button>
@@ -1020,12 +1124,12 @@
     </div>
 </div>
 
-<script src="/script.min.js?v=18" defer></script>
+<script src="/script.js?v=19" defer></script>
 <!-- AI Chatbot Widget -->
 <style>
   #ai-chat-widget {
     position: fixed;
-    bottom: 95px;
+    bottom: 2rem;
     right: 2rem;
     z-index: 9999;
     font-family: inherit;
@@ -1078,8 +1182,8 @@
   }
   @media (max-width: 768px) {
     #ai-chat-widget {
-      bottom: calc(75px + env(safe-area-inset-bottom));
-      right: 1rem;
+      bottom: calc(1.25rem + env(safe-area-inset-bottom));
+      right: 1.25rem;
     }
     #ai-chat-btn {
       width: 50px;

@@ -523,7 +523,7 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.addEventListener('click', () => {
                 const certTitle = btn.getAttribute('data-cert-title') || 'Certificate';
                 const certPdf = btn.getAttribute('data-cert-pdf');
-                if (certPdf) openPdfModal(`🏆 ${certTitle}`, certPdf, 'certificate_preview');
+                if (certPdf) openPdfModal(certTitle, certPdf, 'certificate_preview');
             });
         });
 
@@ -549,35 +549,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 15. Floating Hire Me CTA — appears after scrolling past hero
-    const floatingCta = document.getElementById('floating-cta');
-    if (floatingCta) {
-        const heroSection = document.getElementById('hero');
-        const ctaObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                // Show CTA when hero is NOT visible (user has scrolled past it)
-                floatingCta.classList.toggle('visible', !entry.isIntersecting);
-            });
-        }, { threshold: 0.1 });
-        if (heroSection) ctaObserver.observe(heroSection);
-
-        // Smooth scroll to contact on click
-        floatingCta.addEventListener('click', (e) => {
-            e.preventDefault();
-            const contact = document.getElementById('contact');
-            if (contact) {
-                window.scrollTo({
-                    top: contact.offsetTop - navbar.offsetHeight,
-                    behavior: 'smooth'
-                });
-            }
-            if (typeof gtag === 'function') {
-                gtag('event', 'hire_me_click', { 'source': 'floating_cta' });
-            }
-        });
-    }
-
-    // 16. 3D Card tilt-on-hover (subtle, restrained, professional)
+    // 15. 3D Card tilt-on-hover (subtle, restrained, professional)
     function initCardTilt() {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         if (window.matchMedia('(pointer: coarse)').matches) return; // Touch devices
@@ -889,7 +861,202 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // 21. Interactive 3D Android Hero Showcase (screen switcher + rAF pointer/scroll 3D)
+    function initHero3DShowcase() {
+        const stage = document.getElementById('hero-3d-stage');
+        const phone3d = document.getElementById('hero-phone-3d');
+        const screenTrigger = document.getElementById('hero-phone-screen');
+        const slides = document.querySelectorAll('.hero-screen-slide');
+        const tabs = document.querySelectorAll('.hero-screen-tab');
+        const badgeTitle = document.getElementById('hero-badge-title');
+        const badgeMeta = document.getElementById('hero-badge-meta');
+        const heroSection = document.getElementById('hero');
+
+        if (!phone3d || !screenTrigger || slides.length === 0) return;
+
+        const HERO_APPS = [
+            { name: 'GiveEase', meta: 'Firebase · Verified FYP' },
+            { name: 'Dev-Journal', meta: 'Compose · 46 Use Cases' },
+            { name: 'GupShup', meta: 'Room DB · FCM v1 Worker' },
+            { name: 'NoteSync', meta: 'Flutter · AES-256 Biometrics' },
+            { name: 'SpendWise', meta: 'Play Store · Offline SQLite' }
+        ];
+
+        let activeHeroIndex = 0;
+
+        function setHeroScreen(index) {
+            if (index < 0 || index >= HERO_APPS.length) return;
+            activeHeroIndex = index;
+
+            slides.forEach((slide, idx) => {
+                slide.classList.toggle('is-active', idx === index);
+            });
+            tabs.forEach((tab, idx) => {
+                const isActive = idx === index;
+                tab.classList.toggle('is-active', isActive);
+                tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            });
+
+            const app = HERO_APPS[index];
+            if (badgeTitle) badgeTitle.textContent = app.name;
+            if (badgeMeta) badgeMeta.textContent = app.meta;
+            screenTrigger.setAttribute('data-project', String(index));
+            screenTrigger.setAttribute('aria-label', `Inspect ${app.name} app screenshot in fullscreen preview`);
+
+            if (typeof gtag === 'function') {
+                gtag('event', 'hero_screen_switch', {
+                    project_name: app.name,
+                    screen_index: index
+                });
+            }
+        }
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const idx = parseInt(tab.getAttribute('data-screen-index'), 10);
+                if (!isNaN(idx)) setHeroScreen(idx);
+            });
+
+            tab.addEventListener('keydown', (e) => {
+                const idx = parseInt(tab.getAttribute('data-screen-index'), 10);
+                if (isNaN(idx)) return;
+                if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    const nextIdx = (idx + 1) % tabs.length;
+                    setHeroScreen(nextIdx);
+                    tabs[nextIdx].focus();
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    const prevIdx = (idx - 1 + tabs.length) % tabs.length;
+                    setHeroScreen(prevIdx);
+                    tabs[prevIdx].focus();
+                }
+            });
+        });
+
+        screenTrigger.addEventListener('click', () => openLightbox(activeHeroIndex));
+        screenTrigger.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openLightbox(activeHeroIndex);
+            }
+        });
+
+        // Desktop-only GPU-accelerated 3D pointer tilt (±8deg) & subtle scroll Z/rotation shift
+        const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const coarsePointerMq = window.matchMedia('(pointer: coarse)');
+
+        if (reducedMotionMq.matches || coarsePointerMq.matches || !stage) {
+            phone3d.style.transform = '';
+            return;
+        }
+
+        const MAX_TILT = 8;
+        const BASE_RX = 3;
+        const BASE_RY = -7;
+
+        let isHovering = false;
+        let pointerRX = BASE_RX;
+        let pointerRY = BASE_RY;
+        let scrollRX = 0;
+        let scrollRY = 0;
+        let scrollTZ = 0;
+        let curRX = BASE_RX;
+        let curRY = BASE_RY;
+        let curTZ = 0;
+        let sheenX = 28;
+        let sheenY = 20;
+        let targetSheenX = 28;
+        let targetSheenY = 20;
+        let rafId = null;
+
+        const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
+
+        function scheduleRender() {
+            if (rafId !== null) return;
+            rafId = requestAnimationFrame(renderFrame);
+        }
+
+        function renderFrame() {
+            rafId = null;
+            if (reducedMotionMq.matches || coarsePointerMq.matches || window.innerWidth <= 768) {
+                phone3d.style.transform = '';
+                return;
+            }
+
+            const targetRX = clamp((isHovering ? pointerRX : BASE_RX) + scrollRX, -MAX_TILT, MAX_TILT);
+            const targetRY = clamp((isHovering ? pointerRY : BASE_RY) + scrollRY, -MAX_TILT, MAX_TILT);
+            const targetTZ = scrollTZ;
+
+            const ease = 0.14;
+            curRX += (targetRX - curRX) * ease;
+            curRY += (targetRY - curRY) * ease;
+            curTZ += (targetTZ - curTZ) * ease;
+            sheenX += (targetSheenX - sheenX) * ease;
+            sheenY += (targetSheenY - sheenY) * ease;
+
+            phone3d.style.transform = `perspective(1200px) translate3d(0, 0, ${curTZ.toFixed(2)}px) rotateX(${curRX.toFixed(2)}deg) rotateY(${curRY.toFixed(2)}deg)`;
+            phone3d.style.setProperty('--sheen-x', `${sheenX.toFixed(1)}%`);
+            phone3d.style.setProperty('--sheen-y', `${sheenY.toFixed(1)}%`);
+
+            const settled =
+                Math.abs(targetRX - curRX) < 0.02 &&
+                Math.abs(targetRY - curRY) < 0.02 &&
+                Math.abs(targetTZ - curTZ) < 0.05 &&
+                Math.abs(targetSheenX - sheenX) < 0.1 &&
+                Math.abs(targetSheenY - sheenY) < 0.1;
+
+            if (!settled) {
+                scheduleRender();
+            }
+        }
+
+        stage.addEventListener('pointermove', (e) => {
+            if (e.pointerType === 'touch' || reducedMotionMq.matches || window.innerWidth <= 768) return;
+            const rect = stage.getBoundingClientRect();
+            const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+            const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+
+            isHovering = true;
+            pointerRX = clamp(-ny * MAX_TILT, -MAX_TILT, MAX_TILT);
+            pointerRY = clamp(nx * MAX_TILT, -MAX_TILT, MAX_TILT);
+            targetSheenX = clamp(50 + nx * 32, 15, 85);
+            targetSheenY = clamp(50 + ny * 32, 15, 85);
+            scheduleRender();
+        });
+
+        stage.addEventListener('pointerleave', () => {
+            isHovering = false;
+            targetSheenX = 28;
+            targetSheenY = 20;
+            scheduleRender();
+        });
+
+        if (heroSection) {
+            window.addEventListener('scroll', () => {
+                if (reducedMotionMq.matches || coarsePointerMq.matches || window.innerWidth <= 768) return;
+                const heroHeight = Math.max(heroSection.offsetHeight, 1);
+                const progress = clamp(window.scrollY / heroHeight, 0, 1);
+                scrollTZ = -progress * 36;
+                scrollRX = progress * 3.5;
+                scrollRY = progress * 4.5;
+                scheduleRender();
+            }, { passive: true });
+        }
+
+        if (typeof reducedMotionMq.addEventListener === 'function') {
+            reducedMotionMq.addEventListener('change', () => {
+                if (reducedMotionMq.matches) {
+                    phone3d.style.transform = '';
+                } else {
+                    scheduleRender();
+                }
+            });
+        }
+    }
+
     initCardTilt();
     initHeroParallax();
+    initHero3DShowcase();
 });
 
