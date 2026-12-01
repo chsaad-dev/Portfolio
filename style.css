@@ -15,6 +15,11 @@
     --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     --font-mono: 'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
 
+    /* Semantic theme aliases */
+    --bg-secondary: var(--surface);
+    --bg-elevated: var(--surface2);
+    --text-primary: var(--text);
+
     /* Legacy aliases — subpage inline styles reference these */
     --android: var(--accent-text);
     --android-dim: var(--accent-text-hover);
@@ -2310,14 +2315,15 @@ html.light-mode .arch-app-chip.is-matched {
 }
 .lightbox-modal {
     width: 100%;
-    max-width: 600px;
+    max-width: 680px;
     max-height: 94vh;
-    background: var(--surface);
+    background: var(--bg-secondary);
     border: 1px solid var(--border);
     border-radius: 16px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
+    color: var(--text-primary);
     box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
     animation: lightboxSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -2329,13 +2335,15 @@ html.light-mode .arch-app-chip.is-matched {
 .lightbox-header {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-start;
+    flex-wrap: wrap;
     padding: 1rem 1.25rem;
     border-bottom: 1px solid var(--border);
-    background: var(--surface2);
-    gap: 1rem;
+    background: var(--bg-elevated);
+    gap: 0.75rem 1rem;
 }
 .lightbox-title-wrap {
+    flex: 1 1 260px;
     min-width: 0;
 }
 .lightbox-badge {
@@ -2352,29 +2360,32 @@ html.light-mode .arch-app-chip.is-matched {
     font-family: var(--font-ui);
     font-size: 1.05rem;
     font-weight: 700;
-    color: var(--text);
+    color: var(--text-primary);
     margin: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 1.3;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: break-word;
 }
 .lightbox-actions {
     display: flex;
     align-items: center;
     gap: 0.6rem;
     flex-shrink: 0;
+    margin-left: auto;
 }
 .lightbox-action-btn {
     padding: 0.35rem 0.75rem;
     font-family: var(--font-mono);
     font-size: 0.7rem;
     font-weight: 600;
-    background: var(--bg);
+    background: var(--bg-secondary);
     border: 1px solid var(--border);
-    color: var(--text);
-    border-radius: 4px;
+    color: var(--text-primary);
+    border-radius: 6px;
     text-decoration: none;
-    transition: all 0.2s;
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
 }
 .lightbox-action-btn:hover {
     border-color: var(--accent-text);
@@ -2391,7 +2402,7 @@ html.light-mode .arch-app-chip.is-matched {
     transition: color 0.2s;
 }
 .lightbox-close-btn:hover {
-    color: var(--text);
+    color: var(--text-primary);
 }
 
 .lightbox-body {
@@ -2399,7 +2410,7 @@ html.light-mode .arch-app-chip.is-matched {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 1.25rem;
+    padding: 1.25rem 3.5rem;
     overflow-y: auto;
     background: radial-gradient(circle at center, rgba(37, 99, 235, 0.06) 0%, transparent 70%);
 }
@@ -2409,17 +2420,17 @@ html.light-mode .arch-app-chip.is-matched {
     transform: translateY(-50%);
     width: 42px;
     height: 42px;
-    background: rgba(14, 16, 23, 0.85);
+    background: var(--bg-elevated);
     border: 1px solid var(--border);
     border-radius: 50%;
-    color: var(--text);
+    color: var(--text-primary);
     font-size: 1.1rem;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     z-index: 10;
-    transition: all 0.2s;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
     backdrop-filter: blur(8px);
 }
 .lightbox-nav-btn:hover {
@@ -2433,35 +2444,41 @@ html.light-mode .arch-app-chip.is-matched {
 
 /* Android Phone Chassis Mockup */
 .lightbox-phone-frame {
-    width: 240px;
-    height: 500px;
-    background: #08090d;
-    border: 3px solid #232738;
-    border-radius: 36px;
+    width: auto;
+    max-width: 100%;
+    background: var(--bg-elevated);
+    border: 2px solid var(--border);
+    border-radius: 32px;
     padding: 8px;
     position: relative;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 0 0 2px rgba(255, 255, 255, 0.05);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     display: flex;
     flex-direction: column;
+    align-items: center;
 }
 .phone-speaker {
     width: 50px;
     height: 4px;
-    background: #1a1c26;
+    background: var(--border);
     border-radius: 3px;
     margin: 4px auto 8px auto;
 }
 .phone-screen-wrap {
-    flex: 1;
-    border-radius: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    border-radius: 24px;
     overflow: hidden;
     position: relative;
-    background: #000;
+    background: var(--bg);
 }
 .lightbox-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 62vh;
+    object-fit: contain;
     display: block;
     transition: opacity 0.2s ease;
 }
@@ -2469,7 +2486,7 @@ html.light-mode .arch-app-chip.is-matched {
 .lightbox-footer {
     padding: 0.9rem 1.25rem;
     border-top: 1px solid var(--border);
-    background: var(--surface2);
+    background: var(--bg-elevated);
     text-align: center;
 }
 .lightbox-caption {
@@ -2497,9 +2514,20 @@ html.light-mode .arch-app-chip.is-matched {
     background: var(--accent);
 }
 
+html.light-mode .lightbox-modal-overlay {
+    background: rgba(15, 23, 42, 0.55);
+}
+html.light-mode .lightbox-modal {
+    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.22);
+}
+html.light-mode .lightbox-phone-frame {
+    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.16);
+}
+
 @media (max-width: 560px) {
     .lightbox-modal { max-width: 95vw; }
-    .lightbox-phone-frame { width: 200px; height: 420px; }
+    .lightbox-body { padding: 1rem 2.75rem; }
+    .lightbox-img { max-height: 56vh; }
     .lightbox-nav-btn { width: 34px; height: 34px; font-size: 0.9rem; }
     .lightbox-nav-btn.prev { left: 0.5rem; }
     .lightbox-nav-btn.next { right: 0.5rem; }
