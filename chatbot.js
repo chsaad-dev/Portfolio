@@ -29,6 +29,13 @@
       btn.classList.remove('open');
     });
   }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && panel.classList.contains('open')) {
+      panel.classList.remove('open');
+      panel.style.display = 'none';
+      btn.classList.remove('open');
+    }
+  });
 
   const chipsContainer = document.getElementById('ai-chat-chips');
 
