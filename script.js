@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const navLinks = document.querySelector('.nav-links');
     const allNavLinks = document.querySelectorAll('.nav-links a');
 
-    // 1. Navbar scroll & Active Nav link (IntersectionObserver based, zero reflow)
+    // 1. Navbar scroll, accurate Scroll-Spy & Hash Synchronization
     const alwaysScrolledNav = document.body.classList.contains('blog-page') ||
         document.body.classList.contains('blog-listing-page') ||
         document.body.classList.contains('legal-page');
@@ -14,18 +14,79 @@ document.addEventListener('DOMContentLoaded', () => {
         }, { passive: true });
     }
 
-    if ('IntersectionObserver' in window) {
-        const navObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    const id = entry.target.id;
-                    allNavLinks.forEach(a => {
-                        a.classList.toggle('active', a.getAttribute('href') === '#' + id);
-                    });
+    const navSectionTargets = Array.from(allNavLinks)
+        .map(link => {
+            const href = link.getAttribute('href') || '';
+            if (!href.startsWith('#') || href.length <= 1) return null;
+            const section = document.getElementById(href.slice(1));
+            return section ? { id: href.slice(1), el: section, link } : null;
+        })
+        .filter(Boolean);
+
+    let programmaticScrollUntil = 0;
+
+    function setActiveNavSection(activeId, syncHash) {
+        navSectionTargets.forEach(item => {
+            item.link.classList.toggle('active', item.id === activeId);
+        });
+
+        if (syncHash && typeof history.replaceState === 'function') {
+            const targetHash = activeId ? '#' + activeId : '';
+            if (window.location.hash !== targetHash) {
+                const nextUrl = targetHash || (window.location.pathname + window.location.search);
+                history.replaceState(null, '', nextUrl);
+            }
+        }
+    }
+
+    if (navSectionTargets.length > 0) {
+        let spyRafId = null;
+
+        function computeScrollSpy() {
+            spyRafId = null;
+            if (Date.now() < programmaticScrollUntil) return;
+
+            const navHeight = navbar ? navbar.offsetHeight : 0;
+            const scrollY = window.scrollY;
+            const docEl = document.documentElement;
+            const atBottom = window.innerHeight + scrollY >= docEl.scrollHeight - 24;
+
+            let activeId = null;
+            if (atBottom) {
+                activeId = navSectionTargets[navSectionTargets.length - 1].id;
+            } else {
+                const probeY = scrollY + navHeight + Math.min(window.innerHeight * 0.25, 160);
+                for (let i = 0; i < navSectionTargets.length; i++) {
+                    if (navSectionTargets[i].el.offsetTop <= probeY) {
+                        activeId = navSectionTargets[i].id;
+                    }
                 }
-            });
-        }, { rootMargin: '-20% 0px -70% 0px' });
-        document.querySelectorAll('section[id]').forEach(s => navObserver.observe(s));
+            }
+
+            setActiveNavSection(activeId, true);
+        }
+
+        window.addEventListener('scroll', () => {
+            if (spyRafId === null) {
+                spyRafId = requestAnimationFrame(computeScrollSpy);
+            }
+        }, { passive: true });
+
+        window.addEventListener('resize', () => {
+            if (spyRafId === null) {
+                spyRafId = requestAnimationFrame(computeScrollSpy);
+            }
+        }, { passive: true });
+
+        // Respect initial deep-link hash on load if present
+        if (window.location.hash) {
+            const initialId = window.location.hash.slice(1);
+            if (navSectionTargets.some(item => item.id === initialId)) {
+                setActiveNavSection(initialId, false);
+            }
+        } else {
+            computeScrollSpy();
+        }
     }
 
     // 2. Mobile menu
@@ -40,14 +101,22 @@ document.addEventListener('DOMContentLoaded', () => {
         }));
     }
 
-    // 4. Smooth scroll
+    // 4. Smooth scroll & immediate active hash sync
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function(e) {
-            e.preventDefault();
-            const target = document.querySelector(this.getAttribute('href'));
+            const href = this.getAttribute('href');
+            if (!href || href === '#') return;
+            const target = document.querySelector(href);
             if (target) {
+                e.preventDefault();
+                const targetId = href.slice(1);
+                if (navSectionTargets.some(item => item.id === targetId)) {
+                    programmaticScrollUntil = Date.now() + 850;
+                    setActiveNavSection(targetId, true);
+                }
+                const navHeight = navbar ? navbar.offsetHeight : 0;
                 window.scrollTo({
-                    top: target.offsetTop - navbar.offsetHeight,
+                    top: target.offsetTop - navHeight,
                     behavior: 'smooth'
                 });
             }
@@ -1430,6 +1499,7 @@ document.addEventListener('DOMContentLoaded', () => {
         bindDelegatedCardTilt(document.getElementById('related-articles-grid'), '.blog-card', 5);
         bindDelegatedCardTilt(document.getElementById('homepage-featured-articles'), '.blog-card', 5);
         bindDelegatedCardTilt(document.querySelector('.blog-spotlight-stage'), '.blog-spotlight-card', 4);
+        bindDelegatedCardTilt(document.querySelector('.contact-links-col'), '.contact-box', 4);
     }
 
     initCardTilt();
