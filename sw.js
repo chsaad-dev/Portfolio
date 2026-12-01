@@ -1,9 +1,9 @@
-const CACHE_NAME = 'saad-portfolio-v10';
+const CACHE_NAME = 'saad-portfolio-v11';
 
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
-  '/style.min.css?v=22',
+  '/style.min.css?v=23',
   '/script.min.js?v=22',
   '/style.css',
   '/manifest.json',
